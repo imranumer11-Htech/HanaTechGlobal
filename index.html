@@ -26,9 +26,9 @@ a{text-decoration:none;}
 img{display:block;max-width:100%;}
 
 /* --- UTILITIES ------------------------------------------ */
-.page{display:none;animation:fadeIn 0.2s ease;}
+.page{display:none;animation:pageEnter .24s cubic-bezier(.2,.72,.25,1) both;}
 .page.active{display:block;}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pageEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .container{max-width:1160px;margin:0 auto;padding:0 2rem;}
 .section{padding:3.5rem 2rem;}
 .section-alt{background:#EEF3FF;}
@@ -223,8 +223,10 @@ img{display:block;max-width:100%;}
 .catalog-label{font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:0.07em;}
 .catalog-input,.catalog-select{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);background:var(--white);outline:none;}
 .catalog-input:focus,.catalog-select:focus{border-color:var(--blue);}
-.catalog-count{min-width:132px;background:var(--blue-light);color:var(--blue);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;font-weight:800;text-align:center;}
-.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:1.1rem;}
+.catalog-select.has-selection{border-color:var(--blue);background:var(--blue-light);font-weight:700;}
+.catalog-count{min-width:150px;background:var(--blue-light);color:var(--blue);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;font-weight:700;text-align:center;}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:1.1rem;opacity:1;transform:translateY(0);transition:opacity .18s ease,transform .18s ease;}
+.catalog-grid.is-updating{opacity:.35;transform:translateY(4px);}
 .catalog-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:178px;}
 .catalog-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
 .catalog-pill{font-size:10px;font-weight:800;border-radius:999px;padding:4px 8px;background:var(--blue-light);color:var(--blue);}
@@ -392,8 +394,77 @@ img{display:block;max-width:100%;}
 .info-box-blue{background:var(--blue-light);border:1px solid #BFDBFE;}
 .info-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
 
+
+/* --- COURSE DISCOVERY ----------------------------------- */
+.courses-nav-item{position:relative;height:100%;display:flex;align-items:center;}
+.courses-nav-trigger{color:#fff;background:rgba(255,255,255,.1);}
+.courses-mega-menu{position:absolute;top:100%;left:50%;transform:translateX(-42%);translate:0 6px;width:min(1050px,calc(100vw - 48px));min-height:360px;display:grid;grid-template-columns:230px minmax(320px,1fr) 260px;background:#fff;border:1px solid rgba(10,22,40,.12);border-radius:16px;box-shadow:0 24px 70px rgba(3,16,37,.24);overflow:hidden;color:var(--text);z-index:400;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,translate .16s ease,visibility .16s;}
+.courses-mega-menu[hidden]{display:none;}
+.courses-mega-menu.is-open{opacity:1;visibility:visible;pointer-events:auto;translate:0 0;}
+.mega-column{padding:22px 20px;min-width:0;}
+.mega-category-column{background:#f5f8fe;border-right:1px solid var(--border);}
+.mega-heading{font-family:'Sora',sans-serif;font-weight:800;font-size:14px;margin-bottom:14px;color:var(--navy);}
+.mega-category-list,.mega-course-list,.mega-career-list{display:grid;gap:4px;}
+.mega-category-list{max-height:315px;overflow:auto;}
+.mega-category,.mega-career-list button{width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:8px;font:600 12.5px 'Inter',sans-serif;color:#34445e;cursor:pointer;display:flex;justify-content:space-between;gap:10px;}
+.mega-category:hover,.mega-category.active,.mega-career-list button:hover{background:#e5edfd;color:var(--blue);}
+.mega-category span{font-size:10px;color:#8390a4;}
+.mega-course-column{display:flex;flex-direction:column;}
+.mega-course-list{grid-template-columns:1fr 1fr;gap:2px 14px;align-content:start;}
+.mega-course-list a,.mega-career-list button{color:#35435a;text-decoration:none;font-size:12px;font-weight:600;line-height:1.45;padding:9px 8px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;}
+.mega-course-list a:hover{background:#f2f6ff;color:var(--blue);}
+.mega-course-list a span{color:#9aa8bf;flex-shrink:0;}
+.mega-view-all{margin-top:auto;padding:12px 8px 0;border:0;border-top:1px solid var(--border);background:transparent;text-align:left;color:var(--blue);font:700 12px 'Inter',sans-serif;cursor:pointer;}
+.mega-view-all span{float:right;}
+.mega-career-column{background:linear-gradient(155deg,#10213d,#0a1628);}
+.mega-career-column .mega-heading{color:#fff;}
+.mega-intro{font-size:11px;color:rgba(255,255,255,.62);margin:-7px 0 10px;}
+.mega-career-list button{color:rgba(255,255,255,.84);text-align:left;}
+.mega-career-list button:hover{background:rgba(255,255,255,.1);color:#fff;}
+.legacy-course-filters,.legacy-course-source{display:none!important;}
+.catalog-mobile-categories{display:none;}
+.catalog-career-nav{margin:18px 0;}
+.catalog-career-heading{font:800 13px 'Sora',sans-serif;color:var(--navy);margin-bottom:9px;}
+.catalog-career-links{display:flex;flex-wrap:wrap;gap:8px;}
+.catalog-career-links button{border:1px solid var(--border);background:#fff;color:#263b5e;border-radius:999px;padding:8px 12px;font:700 11px 'Inter',sans-serif;cursor:pointer;transition:all .15s;}
+.catalog-career-links button:hover{background:var(--blue-light);border-color:#b7caff;color:var(--blue);}
+.catalog-view-all{border:0;background:transparent;padding:4px 0 12px;color:var(--blue);font:800 12px 'Inter',sans-serif;cursor:pointer;}
+.catalog-view-all span{margin-left:5px;}
+.catalog-pagination{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px;color:var(--text2);font-size:12px;font-weight:700;}
+.catalog-pagination [hidden]{display:none!important;}
+.catalog-shell{scroll-margin-top:92px;}
+.catalog-shell.is-filtered .catalog-grid{display:grid;}
+@media(max-width:760px){
+  .catalog-mobile-categories{display:grid;gap:9px;margin:1rem 0;}
+  .catalog-mobile-categories[hidden]{display:none;}
+  .catalog-accordion{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;}
+  .catalog-accordion summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;font:700 14px 'Sora',sans-serif;color:var(--navy);}
+  .catalog-accordion summary::-webkit-details-marker{display:none;}
+  .catalog-accordion summary:after{content:'+';font:700 20px 'Inter',sans-serif;color:var(--blue);}
+  .catalog-accordion[open] summary:after{content:'−';}
+  .accordion-courses{padding:0 16px 12px;border-top:1px solid #edf0f5;}
+  .accordion-courses a{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf0f5;color:#24344e;text-decoration:none;font-size:13px;line-height:1.45;}
+  .accordion-courses a span{color:var(--blue);}
+  .accordion-view-all{border:0;background:transparent;color:var(--blue);font:700 12px 'Inter',sans-serif;padding:12px 0 2px;cursor:pointer;}
+  .catalog-shell:not(.is-filtered) .catalog-grid,.catalog-shell:not(.is-filtered) .catalog-pagination{display:none;}
+  .catalog-shell.is-filtered .catalog-grid{display:grid;}
+  .catalog-pagination{align-items:flex-start;flex-direction:column;}
+  .catalog-pagination .btn{width:100%;}
+  .catalog-accordion[hidden]{display:none;}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  .page,.home-reveal,.catalog-grid,.courses-mega-menu{animation:none!important;transition:none!important;}
+  .home-reveal{opacity:1;transform:none;}
+}
+.home-reveal{opacity:0;transform:translateY(12px);transition:opacity .42s ease,transform .42s cubic-bezier(.2,.72,.25,1);}
+.home-reveal.is-visible{opacity:1;transform:translateY(0);}
+@media(max-width:600px){.catalog-toolbar{grid-template-columns:1fr;}.catalog-control:first-child,.catalog-count{grid-column:auto;}.catalog-count{width:100%;}}
 /* --- RESPONSIVE ----------------------------------------- */
 @media(max-width:900px){
+  .courses-mega-menu{position:absolute;top:100%;left:50%;right:auto;transform:translateX(-50%);width:calc(100vw - 32px);grid-template-columns:minmax(160px,.75fr) minmax(220px,1.3fr) minmax(185px,.9fr);}
+  .catalog-toolbar{grid-template-columns:1fr 1fr;}
+  .catalog-control:first-child,.catalog-count{grid-column:1/-1;}
   .ht-footer{grid-template-columns:1fr 1fr;}
   .contact-wrap{grid-template-columns:1fr;}
   .hero h1{font-size:32px;}
@@ -439,7 +510,7 @@ img{display:block;max-width:100%;}
 
 <!-- --- TOP BAR ------------------------------------------- -->
 <div class="topbar">
-  <strong>Email: <a href="mailto:info@hanatechglobal.com" style="color:white;text-decoration:none;">info@hanatechglobal.com</a></strong>
+  <strong>Email: <a href="mailto:info@hanatechglobal.com">info@hanatechglobal.com</a></strong>
   <span> &nbsp;-&nbsp; WhatsApp: +91 7006870234 &nbsp;-&nbsp; Global corporate batches, exam guidance, and destination training support</span>
 </div>
 
@@ -449,7 +520,14 @@ img{display:block;max-width:100%;}
     <div class="nav-logo" onclick="showPage('home')">Hana<span>Tech</span> Global</div>
     <div class="nav-links">
       <button class="nav-btn active" onclick="showPage('home')" id="nav-home">Home</button>
-      <button class="nav-btn" onclick="showPage('courses')" id="nav-courses">Courses</button>
+      <div class="courses-nav-item" id="courses-nav-item">
+        <button class="nav-btn courses-nav-trigger" id="all-courses-trigger" aria-expanded="false" aria-controls="courses-mega-menu" onclick="openCoursesMenu()" onmouseenter="openCoursesMenu()" onfocus="openCoursesMenu()">All Courses <span aria-hidden="true">⌄</span></button>
+        <div class="courses-mega-menu" id="courses-mega-menu" aria-label="Browse courses" hidden>
+          <div class="mega-column mega-category-column"><div class="mega-heading">Explore technologies</div><div id="mega-categories" class="mega-category-list"></div></div>
+          <div class="mega-column mega-course-column"><div class="mega-heading" id="mega-course-heading">Popular courses</div><div id="mega-courses" class="mega-course-list"></div><button class="mega-view-all" onclick="openCatalogCategory()">View all courses <span aria-hidden="true">→</span></button></div>
+          <div class="mega-column mega-career-column"><div class="mega-heading">Career paths</div><p class="mega-intro">Build skills for your next step.</p><div id="mega-careers" class="mega-career-list"></div></div>
+        </div>
+      </div>
       <button class="nav-btn" onclick="showPage('destinations')" id="nav-destinations">Destinations</button>
       <button class="nav-btn" onclick="showPage('blog')" id="nav-blog">Blog and Resources</button>
       <button class="nav-btn" onclick="showPage('reviews')" id="nav-reviews">Reviews</button>
@@ -460,7 +538,7 @@ img{display:block;max-width:100%;}
   <!-- mobile nav -->
   <div class="mob-nav">
     <button class="nav-btn" onclick="showPage('home')" id="mnav-home">Home</button>
-    <button class="nav-btn" onclick="showPage('courses')" id="mnav-courses">Courses</button>
+    <button class="nav-btn" onclick="showPage('courses')" id="mnav-courses">All Courses</button>
     <button class="nav-btn" onclick="showPage('destinations')" id="mnav-destinations">Destinations</button>
     <button class="nav-btn" onclick="showPage('blog')" id="mnav-blog">Blog</button>
     <button class="nav-btn" onclick="showPage('reviews')" id="mnav-reviews">Reviews</button>
@@ -1081,11 +1159,15 @@ img{display:block;max-width:100%;}
           <label class="catalog-label" for="catalog-category">Category</label>
           <select class="catalog-select" id="catalog-category"></select>
         </div>
-        <div class="catalog-count" id="catalog-count">0 courses</div>
+        <div class="catalog-count" id="catalog-count">Search across the full catalogue</div>
       </div>
+      <div class="catalog-mobile-categories" id="catalog-mobile-categories" aria-label="Browse courses by category"></div>
+      <div class="catalog-career-nav"><div class="catalog-career-heading">Explore a career path</div><div id="catalog-career-links" class="catalog-career-links"></div></div>
+      <button class="catalog-view-all" id="catalog-view-all" type="button">View all courses <span aria-hidden="true">→</span></button>
       <div class="catalog-grid" id="catalog-results"></div>
+      <div class="catalog-pagination"><button class="btn btn-outline" id="catalog-load-more" type="button">Load more courses</button></div>
     </div>
-    <div class="filter-wrap">
+    <div class="filter-wrap legacy-course-filters" aria-hidden="true">
       <button class="ftab active" onclick="filterCourses('all',this)">All courses</button>
       <button class="ftab" onclick="filterCourses('ai',this)">AI Tools</button>
       <button class="ftab" onclick="filterCourses('cloud',this)">Cloud and AWS</button>
@@ -1098,7 +1180,7 @@ img{display:block;max-width:100%;}
       <button class="ftab" onclick="filterCourses('dev',this)">Web and App Dev</button>
       <button class="ftab" onclick="filterCourses('grad',this)">Graduate Launchpad</button>
     </div>
-    <div class="courses-grid" id="all-courses">
+    <div class="courses-grid legacy-course-source" id="all-courses" aria-hidden="true">
 
       <!-- -- CLOUD AND AWS -- -->
       <div class="course-card is-featured" data-cat="cloud">
@@ -2536,6 +2618,7 @@ img{display:block;max-width:100%;}
 </footer>
 <div class="footer-copy">2026 HanaTech Global, info@hanatechglobal.com, All rights reserved</div>
 
+<script src="script.js"></script>
 <script>
 let brochureRequestActive=false;
 const HUBSPOT_PORTAL_ID='148727120';
@@ -2571,6 +2654,141 @@ function normalizeBrochureButtons(){
   });
 }
 
+function initCourseCatalogSearch(){
+  const search=document.getElementById('catalog-search'), vendorFilter=document.getElementById('catalog-vendor'), categoryFilter=document.getElementById('catalog-category');
+  const results=document.getElementById('catalog-results'), mobile=document.getElementById('catalog-mobile-categories');
+  const more=document.getElementById('catalog-load-more'), shell=document.getElementById('course-catalog'), viewAll=document.getElementById('catalog-view-all');
+  if(!search || !results) return;
+  const vendorNames=['Microsoft','Oracle','AWS','Cisco','CompTIA','Google Cloud','Google','OpenAI','Python','Red Hat','PeopleCert','PMI','ISACA','ISC2','EC-Council','Palo Alto','Fortinet','Autodesk','Android','Salesforce','ServiceNow','CNCF','HashiCorp','PECB','Scrum Alliance','APMG','USAII'];
+  const browseCategories=['Artificial Intelligence & Generative AI','Microsoft','Cloud Computing','Cybersecurity','Oracle','Project Management','IT Service Management','Networking & Infrastructure','Data and Analytics','ISO and PECB Certifications','Software Development','Other Technologies'];
+  const categoryForCourse=(title,category,vendor)=>{
+    if(browseCategories.includes(category)) return category;
+    const text=`${title} ${category} ${vendor}`.toLowerCase();
+    if(/project management|\bpmp\b|\bcapm\b|prince2|scrum|agile|lean six sigma|safe scrum|pm[io]-|cpmai/.test(text)) return 'Project Management';
+    if(/\b(ai|artificial intelligence|generative ai|chatgpt|openai|claude|copilot|gemini|prompt engineering|machine learning|deep learning|agentic)\b/.test(text)) return 'Artificial Intelligence & Generative AI';
+    if(/oracle|oci|java se|primavera p6/.test(text)) return 'Oracle';
+    if(/cybersecurity|cyber.?ops|security|ethical hacker|penetration|soc analyst|forensic|cissp|cism|cisa|crisc|cgeit|iso.?270|iso.?277|iso.?31000|risk and information systems|security\+|isc2|ec-council/.test(text)) return 'Cybersecurity';
+    if(/\b(aws|azure|google cloud|gcp|vmware|cloud)\b/.test(text)) return 'Cloud Computing';
+    if(/itil|service management|servicenow|verism|cobit|site reliability|\bsre\b/.test(text)) return 'IT Service Management';
+    if(/data science|data analytics|data analyst|power bi|fabric|snowflake|databricks|tableau|data engineer|big data|\bsql\b/.test(text)) return 'Data and Analytics';
+    if(/network|cisco|ccna|ccnp|ccie|comptia|red hat|linux|kubernetes|docker|terraform|ansible|infrastructure/.test(text)) return 'Networking & Infrastructure';
+    if(/microsoft|dynamics 365|power platform|sharepoint|teams|windows server/.test(text)) return 'Microsoft';
+    if(/pecb|iso\s?(?:9001|14001|22301|45001)|quality management/.test(text)) return 'ISO and PECB Certifications';
+    if(/software development|web development|programming|javascript|python|solidity|blockchain/.test(text)) return 'Software Development';
+    return 'Other Technologies';
+  };
+  const canonicalTitle=title=>{
+    let key=String(title).toLowerCase().replace(/\bv\d+\b/g,'').replace(/\s*\((?:az|ai|ab|ms|dp|pl|sc|mb|1z0|saa|clf|soa|dea|dva|sap|mla|n10|sy0|sk0|xk0|200|300|350)[^)]*\)/gi,'').replace(/\b(?:\d{3}-\d{3}|\d{4}-\d{3}|[a-z]{2,4}-\d{3})\b/gi,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+    if(/\bcissp\b|certified information systems security professional/.test(key)) return 'isc2 cissp';
+    if(/\bpmp\b|project management professional/.test(key)) return 'pmi pmp';
+    if(/\bcapm\b|certified associate in project management/.test(key)) return 'pmi capm';
+    if(/aws solutions architect associate/.test(key)) return 'aws solutions architect associate';
+    if(/aws cloud practitioner/.test(key)) return 'aws cloud practitioner';
+    if(/aws sysops administrator/.test(key)) return 'aws sysops administrator';
+    if(/microsoft power bi/.test(key)&&/data analyst|data analytics/.test(key)) return 'microsoft power bi data analyst';
+    if(/azure administrator/.test(key)) return 'microsoft azure administrator';
+    if(/certified ethical hacker/.test(key)) return 'certified ethical hacker';
+    if(/cisco ccna/.test(key)) return 'cisco ccna';
+    if(/cisco ccnp enterprise encor/.test(key)) return 'cisco ccnp enterprise encor';
+    return key;
+  };
+  const catalog=[];
+  const titleSet=new Set();
+  [...document.querySelectorAll('#all-courses .course-card')].forEach(card=>{
+    const title=card.querySelector('.course-title')?.textContent.trim()||'';
+    const description=card.querySelector('.course-desc')?.textContent.trim()||'';
+    const sourceCategory=card.querySelector('.course-tag')?.textContent.trim()||'Course';
+    const vendor=card.querySelector('.course-vendor')?.textContent.trim()||vendorNames.find(name=>`${title} ${sourceCategory}`.toLowerCase().includes(name.toLowerCase()))||'Other';
+    if(!title||titleSet.has(canonicalTitle(title))) return;
+    const category=categoryForCourse(title,sourceCategory,vendor);
+    const link=card.querySelector('.course-title a')?.href||`course-detail.html?course=${encodeURIComponent(title)}&tag=${encodeURIComponent(category)}&desc=${encodeURIComponent(description)}`;
+    catalog.push({title,description,category,vendor,link});titleSet.add(canonicalTitle(title));
+  });
+  if(typeof courseCatalog!=='undefined') courseCatalog.forEach(course=>{
+    if(!course.name.trim()||titleSet.has(canonicalTitle(course.name))) return;
+    const category=categoryForCourse(course.name,course.category,course.vendor);
+    const link=`course-detail.html?course=${encodeURIComponent(course.name)}&tag=${encodeURIComponent(category)}&desc=${encodeURIComponent(course.description)}`;
+    catalog.push({title:course.name,description:course.description,category,vendor:course.vendor,link});
+    titleSet.add(canonicalTitle(course.name));
+  });
+  catalog.forEach(course=>course.searchText=`${course.title} ${course.description} ${course.category} ${course.vendor}`.toLowerCase());
+  const categories=[...new Set(catalog.map(course=>course.category))].sort((a,b)=>browseCategories.indexOf(a)-browseCategories.indexOf(b));
+  const careerPaths=[
+    {name:'AI & Machine Learning Professional',keys:['artificial intelligence','machine learning','generative ai','openai','claude','data science']},
+    {name:'Cybersecurity Professional',keys:['cybersecurity','security','penetration','soc analyst']},
+    {name:'Cloud Architect',keys:['cloud','aws','azure','google cloud']},
+    {name:'Data Analyst',keys:['data and analytics','data analytics','power bi','data science']},
+    {name:'Project Manager',keys:['project management','project']},
+    {name:'Microsoft 365 Administrator',keys:['microsoft 365','microsoft office','endpoint administrator','microsoft']},
+    {name:'Network Engineer',keys:['networking','network','cisco','routing','linux','red hat']},
+    {name:'IT Service Management Professional',keys:['itil','service management','servicenow','verism','cobit']}
+  ].filter(path=>catalog.some(course=>path.keys.some(key=>course.searchText.includes(key))));
+  const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const addOptions=(select,values,label)=>{if(select)select.innerHTML=`<option value="">All ${label}</option>`+[...new Set(values)].sort((a,b)=>a.localeCompare(b)).map(value=>`<option value="${esc(value)}">${esc(value)}</option>`).join('');};
+  addOptions(vendorFilter,catalog.map(c=>c.vendor),'vendors');addOptions(categoryFilter,categories,'categories');
+  const params=new URLSearchParams(window.location.search);
+  let megaCategory=categories.includes(categoryFilter?.value)?categoryFilter.value:categories[0]||'', limit=12, careerFilter=null, showAll=false;
+  const requestedCategory=params.get('category');
+  if(categoryFilter&&categories.includes(requestedCategory)){categoryFilter.value=requestedCategory;categoryFilter.classList.add('has-selection');megaCategory=requestedCategory;}
+  const categoryButtons=document.getElementById('mega-categories'), megaCourses=document.getElementById('mega-courses');
+  const renderMega=category=>{
+    megaCategory=category;
+    const heading=document.getElementById('mega-course-heading');if(heading)heading.textContent=category;
+    if(megaCourses)megaCourses.innerHTML=catalog.filter(c=>c.category===category).slice(0,8).map(c=>`<a href="${esc(c.link)}">${esc(c.title)} <span>↗</span></a>`).join('');
+    categoryButtons?.querySelectorAll('[data-category]').forEach(button=>button.classList.toggle('active',button.dataset.category===category));
+  };
+  if(categoryButtons)categoryButtons.innerHTML=categories.map(c=>`<button type="button" class="mega-category ${c===megaCategory?'active':''}" data-category="${esc(c)}">${esc(c)}</button>`).join('');
+  renderMega(megaCategory);
+  categoryButtons?.addEventListener('mouseover',e=>{const b=e.target.closest('[data-category]');if(b)renderMega(b.dataset.category);});
+  categoryButtons?.addEventListener('focusin',e=>{const b=e.target.closest('[data-category]');if(b)renderMega(b.dataset.category);});
+  categoryButtons?.addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b)window.selectCategory(b.dataset.category);});
+  const applyCareer=path=>{careerFilter=path;showAll=false;search.value='';vendorFilter.value='';categoryFilter.value='';writeCategoryUrl('');if(!document.getElementById('page-courses')?.classList.contains('active'))showPage('courses',{preserveScroll:true});limit=12;render();smoothToCatalog();};
+  const paths=document.getElementById('mega-careers'), careerLinks=document.getElementById('catalog-career-links');
+  if(paths)paths.innerHTML=careerPaths.map((path,i)=>`<button type="button" data-career="${i}">${esc(path.name)} <span>→</span></button>`).join('');
+  if(careerLinks)careerLinks.innerHTML=careerPaths.map((path,i)=>`<button type="button" data-career="${i}">${esc(path.name)}</button>`).join('');
+  [paths,careerLinks].forEach(list=>list?.addEventListener('click',e=>{const b=e.target.closest('[data-career]');if(b)applyCareer(careerPaths[Number(b.dataset.career)]);}));
+  if(mobile)mobile.innerHTML=categories.map(category=>`<details class="catalog-accordion"><summary>${esc(category)}</summary><div class="accordion-courses">${catalog.filter(c=>c.category===category).map(c=>`<a href="${esc(c.link)}">${esc(c.title)} <span>↗</span></a>`).join('')}<button class="accordion-view-all" type="button" data-category="${esc(category)}">View all ${esc(category)} courses</button></div></details>`).join('');
+  mobile?.addEventListener('click',e=>{const b=e.target.closest('.accordion-view-all');if(b)window.selectCategory(b.dataset.category);});
+  const matches=()=>catalog.filter(c=>(!search.value.trim()||c.searchText.includes(search.value.trim().toLowerCase()))&&(!vendorFilter?.value||c.vendor===vendorFilter.value)&&(!categoryFilter?.value||c.category===categoryFilter.value)&&(!careerFilter||careerFilter.keys.some(key=>c.searchText.includes(key))));
+  const writeCategoryUrl=(category,replace=false)=>{
+    const next=category?`?page=courses&category=${encodeURIComponent(category)}`:'?page=courses';
+    window.history[replace?'replaceState':'pushState']({page:'courses',category:category||''},'',`${window.location.pathname}${next}`);
+  };
+  const smoothToCatalog=()=>requestAnimationFrame(()=>shell?.scrollIntoView({behavior:'smooth',block:'start'}));
+  const render=()=>{
+    const found=matches(), page=found.slice(0,limit), isFiltered=Boolean(search.value.trim()||vendorFilter?.value||categoryFilter?.value||careerFilter||showAll);
+    shell?.classList.toggle('is-filtered',isFiltered);
+    const markup=page.length?page.map(c=>`<article class="catalog-card"><div class="catalog-meta"><span class="catalog-pill">${esc(c.category)}</span><span class="catalog-pill catalog-pill-muted">${esc(c.vendor)}</span></div><a class="catalog-title" href="${esc(c.link)}">${esc(c.title)}</a><p class="catalog-description">${esc(c.description)}</p></article>`).join(''):'<div class="catalog-empty">No courses found. Try another search or clear the filters.</div>';
+    if(results.innerHTML!==markup){results.classList.add('is-updating');void results.offsetWidth;results.innerHTML=markup;requestAnimationFrame(()=>results.classList.remove('is-updating'));}
+    if(more)more.hidden=page.length>=found.length;
+    if(mobile)mobile.hidden=isFiltered;
+  };
+  window.selectCategory=category=>{
+    if(!categories.includes(category)) return;
+    const changed=categoryFilter.value!==category;
+    categoryFilter.value=category;categoryFilter.classList.add('has-selection');search.value='';careerFilter=null;showAll=false;limit=12;renderMega(category);
+    if(!document.getElementById('page-courses')?.classList.contains('active'))showPage('courses',{preserveScroll:true});
+    if(changed)writeCategoryUrl(category);window.closeCoursesMenu?.();render();smoothToCatalog();
+  };
+  window.openCatalogCategory=()=>window.selectCategory(megaCategory);
+  viewAll?.addEventListener('click',()=>{search.value='';if(vendorFilter)vendorFilter.value='';if(categoryFilter){categoryFilter.value='';categoryFilter.classList.remove('has-selection');}careerFilter=null;showAll=true;limit=12;writeCategoryUrl('');if(!document.getElementById('page-courses')?.classList.contains('active'))showPage('courses',{preserveScroll:true});render();smoothToCatalog();});
+  search.addEventListener('input',()=>{careerFilter=null;showAll=false;limit=12;render();});vendorFilter?.addEventListener('change',()=>{careerFilter=null;showAll=false;limit=12;render();});categoryFilter?.addEventListener('change',()=>{careerFilter=null;showAll=false;if(categoryFilter.value){window.selectCategory(categoryFilter.value);return;}categoryFilter.classList.remove('has-selection');limit=12;writeCategoryUrl('');render();});
+  more?.addEventListener('click',()=>{limit+=12;render();});
+  let menuCloseTimer=0,menuMotionToken=0;
+  window.openCoursesMenu=()=>{const menu=document.getElementById('courses-mega-menu');if(!menu)return;window.clearTimeout(menuCloseTimer);const token=++menuMotionToken;if(categoryFilter.value)renderMega(categoryFilter.value);menu.hidden=false;requestAnimationFrame(()=>{if(menuMotionToken===token&&!menu.hidden)menu.classList.add('is-open');});document.getElementById('all-courses-trigger')?.setAttribute('aria-expanded','true');};
+  window.closeCoursesMenu=()=>{const menu=document.getElementById('courses-mega-menu');if(!menu||menu.hidden)return;++menuMotionToken;window.clearTimeout(menuCloseTimer);menu.classList.remove('is-open');document.getElementById('all-courses-trigger')?.setAttribute('aria-expanded','false');menuCloseTimer=window.setTimeout(()=>{if(!menu.classList.contains('is-open'))menu.hidden=true;},180);};
+  window.toggleCoursesMenu=e=>{e?.stopPropagation();const menu=document.getElementById('courses-mega-menu');if(menu.hidden)window.openCoursesMenu();else window.closeCoursesMenu();};
+  const nav=document.getElementById('courses-nav-item');nav?.addEventListener('mouseleave',window.closeCoursesMenu);document.addEventListener('click',e=>{if(nav&&!nav.contains(e.target))window.closeCoursesMenu();});document.addEventListener('keydown',e=>{if(e.key==='Escape')window.closeCoursesMenu();});
+  window.addEventListener('popstate',()=>{
+    const current=new URLSearchParams(window.location.search), pageName=current.get('page')||'home', category=current.get('category');
+    if(!document.getElementById('page-'+pageName))return;
+    if(!document.getElementById('page-'+pageName)?.classList.contains('active'))showPage(pageName,{preserveScroll:true,skipHistory:true});
+    if(pageName==='courses'){
+      const restored=categories.includes(category)?category:'';categoryFilter.value=restored;categoryFilter.classList.toggle('has-selection',Boolean(restored));search.value='';if(vendorFilter)vendorFilter.value='';careerFilter=null;showAll=!restored;limit=12;if(restored)renderMega(restored);render();if(restored)smoothToCatalog();
+    }
+  });
+  render();
+}
 function pickCourseBrand(title, tag){
   const text=`${title} ${tag}`.toLowerCase();
   if(text.includes('aws')) return {src:'assets/logos/aws-wordmark.svg', label:'AWS', style:'wordmark'};
@@ -2746,7 +2964,9 @@ function syncCourseOptionsFromCatalog(){
   list.appendChild(unsure);
 }
 
-function showPage(name){
+function showPage(name,options={}){
+  const nextPage=document.getElementById('page-'+name);
+  if(!nextPage)return;
   if(name!=='contact'){
     brochureRequestActive=false;
     clearBrochureEnquiry();
@@ -2758,9 +2978,28 @@ function showPage(name){
     const el=document.getElementById(prefix+name);
     if(el)el.classList.add('active');
   });
-  document.getElementById('page-'+name).classList.add('active');
+  nextPage.classList.add('active');
+  document.getElementById('all-courses-trigger')?.classList.toggle('active',name==='courses');
+  if(!options.skipHistory){
+    const nextUrl=new URL(window.location.href);
+    if(name==='home')nextUrl.searchParams.delete('page');else nextUrl.searchParams.set('page',name);
+    if(name!=='courses')nextUrl.searchParams.delete('category');
+    const nextPath=nextUrl.pathname+nextUrl.search+nextUrl.hash;
+    if(nextPath!==window.location.pathname+window.location.search+window.location.hash)window.history.pushState({page:name},'',nextPath);
+  }
   restoreBrokenVisuals();
-  window.scrollTo({top:0,behavior:'smooth'});
+  if(!options.preserveScroll)window.scrollTo({top:0,behavior:'smooth'});
+}
+function initHomeReveals(){
+  const home=document.getElementById('page-home');
+  if(!home)return;
+  const targets=[...home.children].filter(el=>el.matches('section,.trust-bar,.cta-block'));
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if(reduced||!('IntersectionObserver' in window)){targets.forEach(el=>el.classList.add('is-visible'));return;}
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
+  }),{rootMargin:'0px 0px -6% 0px',threshold:.06});
+  targets.forEach((el,index)=>{el.classList.add('home-reveal');if(index===0)el.classList.add('is-visible');else observer.observe(el);});
 }
 function filterCourses(cat,btn){
   document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
@@ -2850,7 +3089,8 @@ function downloadResource(title){
 function applyPageContext(){
   const params=new URLSearchParams(window.location.search);
   const page=params.get('page');
-  if(page && document.getElementById('page-'+page)) showPage(page);
+  if(page && document.getElementById('page-'+page)) showPage(page,{preserveScroll:page==='courses'&&Boolean(params.get('category')),skipHistory:true});
+  if(page==='courses'&&params.get('category')) requestAnimationFrame(()=>document.getElementById('course-catalog')?.scrollIntoView({behavior:'smooth',block:'start'}));
   const course=params.get('course');
   if(course){
     startBrochureEnquiry(course);
@@ -2954,8 +3194,11 @@ document.getElementById('enquiry-form')?.addEventListener('submit',async functio
     }
   }
 });
+
 enhanceCourseLinks();
 normalizeBrochureButtons();
+initHomeReveals();
+initCourseCatalogSearch();
 syncCourseOptionsFromCatalog();
 restoreBrokenVisuals();
 shuffleReviewCards();
