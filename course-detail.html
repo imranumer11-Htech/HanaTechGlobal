@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HanaTech Global | Course Details</title>
+<title>Course Details | HanaTech Global</title>
+<meta name="description" content="Explore course scope, learning outcomes, delivery options and enquiry information from HanaTech Global.">
+<link rel="canonical" href="https://www.hanatechglobal.com/course-detail.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Course Details | HanaTech Global">
+<meta property="og:description" content="Professional technology training and course enquiry information.">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -126,6 +131,7 @@ h1{font-family:'Sora',sans-serif;font-size:40px;line-height:1.14;letter-spacing:
     <div class="nav-actions">
       <a class="nav-link" href="index.html?page=courses">All courses</a>
       <a class="nav-link" href="index.html?page=contact">Contact</a>
+      <a class="nav-link" href="corporate-training.html">Corporate group training</a>
       <a class="btn btn-primary" id="top-enquire" href="index.html?page=contact">Enquire now</a>
     </div>
   </div>
@@ -425,6 +431,8 @@ function applyCourse(courseTitle,tag,desc){
   const profile=profileForCourse(tag,courseTitle);
   const brand=courseBrand(courseTitle,tag);
   document.title=`${courseTitle} | HanaTech Global`;
+  const descriptionMeta=document.querySelector('meta[name="description"]');
+  if(descriptionMeta)descriptionMeta.content=`${courseTitle} course overview, learning objectives, delivery options and enquiry details from HanaTech Global.`;
   document.getElementById('course-title').textContent=courseTitle;
   document.getElementById('crumb-title').textContent=courseTitle;
   document.getElementById('course-tag').textContent=tag;
