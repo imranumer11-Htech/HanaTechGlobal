@@ -79,7 +79,7 @@ img{display:block;max-width:100%;}
 .nav-cta{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:9px 18px;font-size:13px;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;white-space:nowrap;}
 
 /* --- MOBILE NAV HINT ------------------------------------ */
-.mob-nav{display:none;background:var(--navy2);overflow-x:auto;padding:10px 1rem;gap:6px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.mob-nav{display:none;background:var(--navy2);overflow:visible;padding:10px 1rem;gap:6px;border-bottom:1px solid rgba(255,255,255,0.06);flex-wrap:wrap;justify-content:center;}
 @media(max-width:1000px){.nav-links{display:none;}.mob-nav{display:flex;}}
 
 /* --- HERO ----------------------------------------------- */
@@ -489,7 +489,7 @@ img{display:block;max-width:100%;}
 @media(max-width:600px){
   .hero-stats{grid-template-columns:repeat(2,1fr);}
   .ht-footer{grid-template-columns:1fr;}
-  .hero h1{font-size:30px;line-height:1.22;}
+  .hero h1{font-size:28px;line-height:1.24;letter-spacing:-.35px;}
   .hero-inner{gap:1.5rem;}
   .consult-band{grid-template-columns:1fr;}
   .marquee::before,.marquee::after{width:32px;}
