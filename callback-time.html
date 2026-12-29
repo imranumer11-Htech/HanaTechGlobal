@@ -42,13 +42,28 @@ button{width:100%;border:0;border-radius:8px;background:#FF6B2B;color:#fff;font:
     <textarea id="callback-notes" rows="3" placeholder="Course name, phone number, or any timing preference"></textarea>
     <button type="submit">Save preferred time</button>
   </form>
-  <div class="success" id="callback-success">Preferred callback time noted. You can return to the enquiry form tab.</div>
-  <div class="note">No time selection is required to submit your enquiry.</div>
+  <div class="success" id="callback-success" role="status" aria-live="polite"></div>
+  <div class="note">This saves your preferred time in this browser. Return to the enquiry form and submit it to send the request to HanaTech Global.</div>
 </main>
 <script>
 document.getElementById('callback-form').addEventListener('submit',function(event){
   event.preventDefault();
-  document.getElementById('callback-success').style.display='block';
+  const preference={
+    date:document.getElementById('callback-date').value,
+    time:document.getElementById('callback-time').value,
+    timeZone:document.getElementById('callback-zone').value,
+    notes:document.getElementById('callback-notes').value.trim()
+  };
+  try{
+    localStorage.setItem('hanatech-callback-preference',JSON.stringify(preference));
+    const success=document.getElementById('callback-success');
+    success.textContent='Saved in this browser. Return to the enquiry form and submit it to send your callback preference.';
+    success.style.display='block';
+  }catch(error){
+    const success=document.getElementById('callback-success');
+    success.textContent='Could not save this preference. Please add your callback time in the enquiry notes instead.';
+    success.style.display='block';
+  }
 });
 </script>
 </body>

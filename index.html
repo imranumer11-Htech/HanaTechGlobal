@@ -2545,6 +2545,8 @@ img{display:block;max-width:100%;}
 <script src="script.js"></script>
 <script>
 let brochureRequestActive=false;
+let enquirySubmissionInProgress=false;
+const CALLBACK_PREFERENCE_KEY='hanatech-callback-preference';
 const HUBSPOT_PORTAL_ID='148727120';
 const HUBSPOT_FORM_ID='d0176fb3-a681-4097-87e9-66ffddd1fafa';
 const HUBSPOT_SUBMIT_URL=`https://api.hsforms.com/submissions/v3/integration/submit/${HUBSPOT_PORTAL_ID}/${HUBSPOT_FORM_ID}`;
@@ -3042,11 +3044,20 @@ function buildHubSpotSubmissionPayload(){
   const course=document.getElementById('enquiry-course')?.value.trim() || 'Not specified';
   const method=document.getElementById('enquiry-method')?.value || 'Not specified';
   const notes=document.getElementById('enquiry-notes')?.value.trim() || '';
+  let callbackPreference='';
+  try{
+    const saved=JSON.parse(localStorage.getItem(CALLBACK_PREFERENCE_KEY) || 'null');
+    if(saved){
+      callbackPreference=[saved.date,saved.time,saved.timeZone,saved.notes].filter(Boolean).join(' | ');
+    }
+  }catch(error){console.warn('Could not read saved callback preference.',error)}
   const {firstName,lastName}=splitFullName(fullName);
   const message=[
+    'Enquiry type: Individual course enquiry',
     `Course of interest: ${course}`,
     `Preferred response method: ${method}`,
     `Country: ${country || 'Not specified'}`,
+    callbackPreference ? `Preferred callback time: ${callbackPreference}` : '',
     notes ? `Additional notes: ${notes}` : ''
   ].filter(Boolean).join('\n');
   const context={
@@ -3087,7 +3098,9 @@ async function submitLeadToHubSpot(){
 
 document.getElementById('enquiry-form')?.addEventListener('submit',async function(event){
   event.preventDefault();
+  if(enquirySubmissionInProgress)return;
   if(!this.reportValidity()) return;
+  enquirySubmissionInProgress=true;
   const submitButton=this.querySelector('[type="submit"]');
   const originalText=submitButton?.textContent || '';
   if(submitButton){
@@ -3096,6 +3109,7 @@ document.getElementById('enquiry-form')?.addEventListener('submit',async functio
   }
   try{
     await submitLeadToHubSpot();
+    try{localStorage.removeItem(CALLBACK_PREFERENCE_KEY)}catch(error){console.warn('Could not clear saved callback preference.',error)}
     showEnquirySuccess();
     brochureRequestActive=false;
     clearBrochureEnquiry();
@@ -3105,6 +3119,7 @@ document.getElementById('enquiry-form')?.addEventListener('submit',async functio
     console.error(error);
     alert('Sorry, your enquiry could not be sent. Please try again or contact us by email.');
   }finally{
+    enquirySubmissionInProgress=false;
     if(submitButton){
       submitButton.disabled=false;
       submitButton.textContent=originalText;
