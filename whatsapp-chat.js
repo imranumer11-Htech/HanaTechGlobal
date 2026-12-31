@@ -2,12 +2,12 @@
   const strip = document.querySelector('.strip-wrap');
   if (strip && !strip.querySelector('.top-whatsapp-btn')) {
     const link = document.createElement('a');
-    link.href = 'https://wa.me/917006658080?text=Hi%20HanaTech%20Global%2C%20I%20would%20like%20course%20details.';
+    link.href = 'https://wa.me/917006870234?text=Hi%20HanaTech%20Global%2C%20I%20would%20like%20course%20details.';
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.className = 'top-whatsapp-btn';
     link.setAttribute('aria-label', 'Chat on WhatsApp');
-    link.textContent = 'WhatsApp';
+    link.textContent = '💬 Chat on WhatsApp';
     strip.appendChild(link);
   }
 
