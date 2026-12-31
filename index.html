@@ -3067,7 +3067,7 @@ function buildHubSpotSubmissionPayload(){
   const hutk=getCookieValue('hubspotutk');
   if(hutk) context.hutk=hutk;
   return {
-    submittedAt:Date.now(),
+    submittedAt:String(Date.now()),
     fields:[
       {name:'email',value:email},
       {name:'firstname',value:firstName || fullName},
@@ -3086,14 +3086,18 @@ async function submitLeadToHubSpot(){
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(buildHubSpotSubmissionPayload())
   });
-  if(!response.ok){
-    let detail='';
-    try{
-      const error=await response.json();
-      detail=error?.message ? ` ${error.message}` : '';
-    }catch(error){}
-    throw new Error(`HubSpot submission failed.${detail}`);
+  const responseText=await response.text();
+  let responseBody=null;
+  try{responseBody=responseText?JSON.parse(responseText):null}catch{}
+  const apiErrors=Array.isArray(responseBody?.errors)?responseBody.errors:[];
+  if(!response.ok||apiErrors.length){
+    const detail=responseBody?.message||apiErrors.map(item=>item.message||item.errorType).filter(Boolean).join('; ');
+    const error=new Error(detail||`HubSpot rejected the request (HTTP ${response.status})`);
+    error.status=response.status;
+    error.responseBody=responseBody||responseText;
+    throw error;
   }
+  return {status:response.status,body:responseBody};
 }
 
 document.getElementById('enquiry-form')?.addEventListener('submit',async function(event){
@@ -3108,7 +3112,8 @@ document.getElementById('enquiry-form')?.addEventListener('submit',async functio
     submitButton.textContent='Sending...';
   }
   try{
-    await submitLeadToHubSpot();
+    const result=await submitLeadToHubSpot();
+    console.info(`HubSpot individual enquiry accepted (HTTP ${result.status}).`);
     try{localStorage.removeItem(CALLBACK_PREFERENCE_KEY)}catch(error){console.warn('Could not clear saved callback preference.',error)}
     showEnquirySuccess();
     brochureRequestActive=false;
@@ -3116,8 +3121,8 @@ document.getElementById('enquiry-form')?.addEventListener('submit',async functio
     this.reset();
     toggleCustomCountryField();
   }catch(error){
-    console.error(error);
-    alert('Sorry, your enquiry could not be sent. Please try again or contact us by email.');
+    console.error('HubSpot individual enquiry failed.',{status:error.status||null,message:error.message,responseBody:error.responseBody||null});
+    alert(error.status?`HubSpot did not accept this enquiry (HTTP ${error.status}). Please try again or contact us by email.`:'We could not confirm delivery to HubSpot. Please try again or contact us by email.');
   }finally{
     enquirySubmissionInProgress=false;
     if(submitButton){

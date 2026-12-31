@@ -6,6 +6,21 @@
   if(!form)return;
   const status=document.getElementById('corporate-form-status');
   let submitting=false;
+  async function sendToHubSpot(payload){
+    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const responseText=await response.text();
+    let responseBody=null;
+    try{responseBody=responseText?JSON.parse(responseText):null}catch{}
+    const apiErrors=Array.isArray(responseBody?.errors)?responseBody.errors:[];
+    if(!response.ok||apiErrors.length){
+      const detail=responseBody?.message||apiErrors.map(item=>item.message||item.errorType).filter(Boolean).join('; ');
+      const error=new Error(detail||`HubSpot rejected the request (HTTP ${response.status})`);
+      error.status=response.status;
+      error.responseBody=responseBody||responseText;
+      throw error;
+    }
+    return {status:response.status,body:responseBody};
+  }
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     if(submitting)return;
@@ -34,10 +49,10 @@
     button.disabled=true;button.textContent='Sending…';
     status.className='biz-status';status.textContent='';
     try{
-      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:[{name:'email',value:String(data.get('email')||'')},{name:'firstname',value:pieces[0]||name},{name:'lastname',value:pieces.slice(1).join(' ')},{name:'phone',value:String(data.get('phone')||'')},{name:'message',value:message}],context})});
-      if(!response.ok){let detail='';try{detail=(await response.json()).message||''}catch{}throw new Error(detail||`HubSpot returned ${response.status}`)}
+      const result=await sendToHubSpot({fields:[{name:'email',value:String(data.get('email')||'')},{name:'firstname',value:pieces[0]||name},{name:'lastname',value:pieces.slice(1).join(' ')},{name:'phone',value:String(data.get('phone')||'')},{name:'company',value:String(data.get('organization')||'')},{name:'message',value:message}],context});
+      console.info(`HubSpot corporate enquiry accepted (HTTP ${result.status}).`);
       form.reset();status.className='biz-status success';status.textContent='Your request was submitted. Thank you. HanaTech Global will follow up using the contact details you provided.';
-    }catch(error){console.error('HubSpot corporate enquiry failed',error);status.className='biz-status error';status.textContent='We could not submit this request. Please try again or email info@hanatechglobal.com.'}
+    }catch(error){console.error('HubSpot corporate enquiry failed.',{status:error.status||null,message:error.message,responseBody:error.responseBody||null});status.className='biz-status error';status.textContent=error.status?'HubSpot did not accept this enquiry (HTTP '+error.status+'). Please try again or email info@hanatechglobal.com.':'We could not confirm delivery to HubSpot. Please try again or email info@hanatechglobal.com.'}
     finally{submitting=false;if(button){button.disabled=false;button.textContent=originalButtonText}}
   });
 })();
